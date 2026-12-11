@@ -1,0 +1,64 @@
+// Use this with the Forge 1.20.1 MDK: copy the MDK, then replace its build.gradle with this file
+// and replace its src/ folder with the src/ folder from this project.
+// Check the Geckolib version on its page before building.
+
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+
+group = 'com.example.yinyang'
+version = '1.0.0'
+base {
+    archivesName = 'yinyang'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                yinyang {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                yinyang {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven {
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
+
+    // Geckolib from its Maven repository
+    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
+
+    // Pehkui is not on the Maven repository above: download the Forge 1.20.1 jar
+    // from CurseForge and put it in the libs/ folder with this exact name
+    implementation fg.deobf(files('libs/pehkui-forge-1.20.1.jar'))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
