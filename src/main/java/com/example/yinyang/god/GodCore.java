@@ -39,9 +39,11 @@ import net.minecraftforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * GOD as a state, not an entity. Nothing here is a Minecraft entity, so entity-based removal,
@@ -75,6 +77,8 @@ public final class GodCore {
     private static final int BLOCK_RADIUS = 32;
     private static final int END_CHARGE = 200;
     private static final int END_RADIUS = 48;
+    private static final int AUTO_END_TICKS = 12000;
+    private static final Set<UUID> reported = new HashSet<>();
     private static final ServerBossEvent BOSS_BAR = new ServerBossEvent(
             Component.literal("GOD - Absolute Infinity"),
             BossEvent.BossBarColor.WHITE,
@@ -99,6 +103,7 @@ public final class GodCore {
     private static boolean active = false;
     private static boolean ended = false;
     private static boolean voidMode = false;
+    private static int erasedCount = 0;
     private static int endTicks = -1;
     private static int teleportCooldown = 0;
     private static int speechCooldown = 0;
@@ -162,8 +167,16 @@ public final class GodCore {
         ticks++;
         updateBossBar();
         if (!introDone) {
+            aura();
             runIntro();
             return;
+        }
+        if (ticks % 100 == 0 && erasedCount > 0) {
+            say("erased " + erasedCount + " entities");
+            erasedCount = 0;
+        }
+        if (ticks == AUTO_END_TICKS) {
+            beginTheEnd();
         }
         if (ticks % 100 == 0) {
             broadcast();
@@ -321,6 +334,13 @@ public final class GodCore {
         mobs.sort((a, b) -> Double.compare(a.position().distanceToSqr(center), b.position().distanceToSqr(center)));
         for (LivingEntity mob : mobs) {
             obliterate(mob, false);
+            if (mob.isRemoved()) {
+                erasedCount++;
+            } else if (reported.size() < 200 && reported.add(mob.getUUID())) {
+                String name = mob.getClass().getName();
+                System.out.println("[GOD] could not remove " + name);
+                say("could not remove " + name);
+            }
         }
     }
 
@@ -651,7 +671,11 @@ public final class GodCore {
 
     /** Second use of the relic: starts THE END. */
     public static void beginTheEnd() {
-        if (!active || ended || endTicks >= 0) {
+        if (ended) {
+            say("This world has already ended.");
+            return;
+        }
+        if (!active || endTicks >= 0) {
             return;
         }
         endTicks = 0;
@@ -739,6 +763,11 @@ public final class GodCore {
             }
             if (!e.isRemoved()) {
                 purge(e, false);
+            }
+            if (e.isRemoved()) {
+                erasedCount++;
+            } else {
+                System.out.println("[GOD] could not remove " + e.getClass().getName());
             }
         }
     }
