@@ -1,8 +1,9 @@
 package com.example.yinyang;
 
-import com.example.yinyang.entity.GodEntity;
 import com.example.yinyang.entity.GodOfYinyangEntity;
 import com.example.yinyang.entity.YogiriTakatouEntity;
+import com.example.yinyang.item.GodRelicItem;
+import com.example.yinyang.network.GodNetwork;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
@@ -48,19 +49,13 @@ public class YinYangMod {
             ITEMS.register("yogiri_takatou_spawn_egg", () -> new ForgeSpawnEggItem(
                     YOGIRI, 0x1A0A24, 0xB00020, new Item.Properties()));
 
-    public static final RegistryObject<EntityType<GodEntity>> GOD =
-            ENTITY_TYPES.register("god", () -> EntityType.Builder
-                    .of(GodEntity::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.8F)
-                    .fireImmune()
-                    .build(MODID + ":god"));
-
-    public static final RegistryObject<Item> GOD_SPAWN_EGG =
-            ITEMS.register("god_spawn_egg", () -> new ForgeSpawnEggItem(
-                    GOD, 0xFFFFFF, 0xD4AF37, new Item.Properties()));
+    /** GOD is awakened by this relic. GOD itself is not an entity. */
+    public static final RegistryObject<Item> GOD_RELIC =
+            ITEMS.register("god_relic", () -> new GodRelicItem(new Item.Properties().stacksTo(1)));
 
     public YinYangMod() {
         GeckoLib.initialize();
+        GodNetwork.register();
 
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTITY_TYPES.register(bus);
@@ -71,6 +66,5 @@ public class YinYangMod {
     private void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(GOD_OF_YINYANG.get(), GodOfYinyangEntity.createAttributes().build());
         event.put(YOGIRI.get(), YogiriTakatouEntity.createAttributes().build());
-        event.put(GOD.get(), GodEntity.createAttributes().build());
     }
 }

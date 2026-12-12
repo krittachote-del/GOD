@@ -13,6 +13,5 @@ public class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(YinYangMod.GOD_OF_YINYANG.get(), GodOfYinyangRenderer::new);
         event.registerEntityRenderer(YinYangMod.YOGIRI.get(), YogiriTakatouRenderer::new);
-        event.registerEntityRenderer(YinYangMod.GOD.get(), GodRenderer::new);
     }
 }

@@ -110,8 +110,7 @@ public class YogiriTakatouEntity extends Monster implements GeoEntity {
         this.goalSelector.addGoal(1, new MoveTowardsTargetGoal(this, 1.0D, 96.0F));
         this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
-                target -> target.isAlive() && !(target instanceof YogiriTakatouEntity)
-                        && !(target instanceof GodEntity)));
+                target -> target.isAlive() && !(target instanceof YogiriTakatouEntity)));
     }
 
     // ---------------------------------------------------------------
@@ -367,8 +366,7 @@ public class YogiriTakatouEntity extends Monster implements GeoEntity {
     private void auraErase(ServerLevel server) {
         AABB area = this.getBoundingBox().inflate(AURA_RANGE);
         List<LivingEntity> found = server.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != this && !(e instanceof Player) && !(e instanceof YogiriTakatouEntity)
-                && !(e instanceof GodEntity) && !e.isRemoved());
+                e -> e != this && !(e instanceof Player) && !(e instanceof YogiriTakatouEntity) && !e.isRemoved());
         List<LivingEntity> mobs = new ArrayList<>(found);
         mobs.sort((a, b) -> Double.compare(this.distanceToSqr(a), this.distanceToSqr(b)));
         for (LivingEntity mob : mobs) {
@@ -564,7 +562,6 @@ public class YogiriTakatouEntity extends Monster implements GeoEntity {
                         && !(e instanceof LivingEntity)
                         && !(e instanceof YogiriTakatouEntity)
                         && !(e instanceof GodOfYinyangEntity)
-                        && !(e instanceof GodEntity)
                         && e != cameraMarker);
         for (Entity obj : objects) {
             purge(obj);
@@ -612,7 +609,7 @@ public class YogiriTakatouEntity extends Monster implements GeoEntity {
 
         AABB area = this.getBoundingBox().inflate(FINALE_RADIUS);
         List<LivingEntity> victims = server.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != this && !(e instanceof YogiriTakatouEntity) && !(e instanceof GodEntity) && !e.isRemoved());
+                e -> e != this && !(e instanceof YogiriTakatouEntity) && !e.isRemoved());
         for (LivingEntity victim : victims) {
             LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(server);
             if (bolt != null) {

@@ -106,8 +106,7 @@ public class GodOfYinyangEntity extends Monster implements GeoEntity {
         this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
                 target -> target.isAlive() && !(target instanceof GodOfYinyangEntity)
-                        && !(target instanceof YogiriTakatouEntity)
-                        && !(target instanceof GodEntity)));
+                        && !(target instanceof YogiriTakatouEntity)));
     }
 
     // ---------------------------------------------------------------
@@ -515,8 +514,7 @@ public class GodOfYinyangEntity extends Monster implements GeoEntity {
         AABB area = this.getBoundingBox().inflate(JUDGEMENT_RADIUS);
         List<LivingEntity> victims = server.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e != this && e.isAlive() && !(e instanceof GodOfYinyangEntity)
-                        && !(e instanceof YogiriTakatouEntity)
-                        && !(e instanceof GodEntity));
+                        && !(e instanceof YogiriTakatouEntity));
 
         for (LivingEntity victim : victims) {
             LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(server);
